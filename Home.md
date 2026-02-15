@@ -38,7 +38,7 @@ Mermaid 1 — The solution architecture (decision artifacts + control points)
 This diagram highlights what matters to engineering leaders: clear stages, artifacts, and a human control point.
 
 Mermaid
-flowchart TB
+`flowchart TB
   V[Raw videos<br/>many files / many hours] --> A[AI analysis<br/>scene boundaries + scores]
   A --> J[(scene_analysis_*.json)]
   J --> X[Clip extraction<br/>ffmpeg + speed ramps]
@@ -47,7 +47,9 @@ flowchart TB
   T --> F[(timeline_davinci_resolve.fcpxml)]
   F --> H[Human review in Resolve<br/>final 5–10%]
   H --> R[Render (H.265 4K)]
-  R --> U[Upload (optional)]
+  R --> U[Upload (optional)]`
+
+
 Why this is important: the pipeline produces intermediate outputs you can inspect, diff, and improve—rather than a single opaque render.
 
 How “meaning” becomes an editing policy
