@@ -1,5 +1,3 @@
-How I Built an AI Pipeline to Automate 90% of My Video Editing Workflow (Python, Computer Vision, & LLMs)
-
 As engineers, we are trained to spot inefficiencies. If a task is repetitive, manual, and rule-based, it shouldn't be done by a human—it should be a script.
 
 A few months ago, I hit a bottleneck in my hobby projects (scale modeling and DIY builds). I was recording 60+ minutes of raw footage for every project, but the post-production capability gap was massive. Turning an hour of footage into a polished 15-minute YouTube video required 4-6 hours of manual labor: scrubbing through timelines, cutting dead air, speed-ramping boring sections, and syncing audio.
@@ -9,11 +7,11 @@ The backlog grew, and the creativity died. I realized I didn't have an editing p
 So, I built an AI Video Editing Pipeline to solve it. Here is the engineering breakdown of how I used Computer Vision, LLMs, and Python to compress weeks of work into minutes of processing.
 
 The Problem: Unstructured Data at Scale
-Video is essentially a massive, unstructured dataset of images and audio. Manual editing is the process of:
+Video is essentially a massive, unstructured dataset of images and audio. Manual editing is effectively a data pipeline requiring:
 
 ETL: Ingesting raw files.
 Filtering: Removing low-quality or static segments.
-Transformation: adjusting playback speed based on semantic density (how "interesting" the content is).
+Transformation: Adjusting playback speed based on semantic density (how "interesting" the content is).
 Formatting: Exporting to a non-linear editor (NLE) for final polish.
 Doing this manually is O(n) where n is footage length. I wanted O(1) human intervention.
 
@@ -24,11 +22,47 @@ The result? I run one command:
 
 bash
 python run_pipeline.py
-And 20 minutes later, I have a fully composed DaVinci Resolve timeline (FCPXML) with music, speed ramps, and transitions, ready for final render.
+And 20 minutes later, I have a fully composed DaVinci Resolve timeline (.fcpxml) with music, speed ramps, and transitions, ready for final render.
 
 System Architecture
 The pipeline operates in five distinct stages, leveraging GPU acceleration (CUDA) throughout.
 
+Mermaid
+graph TB
+    subgraph Input
+    RAW[📹 Raw Video (60m+)]
+    end
+
+    subgraph "Stage 1: AI Analysis (The Brain)"
+    direction TB
+    S1_1[Frame Sampling (2s)] --> S1_2[ResNet-50 + CLIP]
+    S1_2 --> S1_3[Qwen2.5-VL Captioning]
+    S1_3 --> S1_4[LLM Classification (1-10 Score)]
+    end
+
+    subgraph "Stage 2: Transformation (The Engine)"
+    direction TB
+    S2_1[Scene Extraction] --> S2_2{Quality Filter}
+    S2_2 -- Interesting --> S2_3[1x Speed]
+    S2_2 -- Moderate --> S2_4[2x Speed]
+    S2_2 -- Boring --> S2_5[6x Speed / Drop]
+    end
+
+    subgraph "Stage 3: Assembly (The Editor)"
+    direction TB
+    S3_1[Deduplication (pHash)] --> S3_2[Timeline Gen (FCPXML)]
+    S3_2 --> S3_3[Auto-Teaser Creation]
+    S3_3 --> S3_4[Audio Mixing]
+    end
+
+    subgraph Output
+    RESOLVE[🎨 DaVinci Resolve Render] --> YT[☁️ YouTube Upload]
+    end
+
+    RAW --> S1_1
+    S1_4 --> S2_1
+    S2_3 & S2_4 & S2_5 --> S3_1
+    S3_4 --> RESOLVE
 Stage 1: Semantic Analysis & Scene Classification
 This is the "brain" of the operation. The system samples frames every 2 seconds and passes them through a heavy inference stack:
 
@@ -38,10 +72,12 @@ Classification: Scenes are tagged as Interesting (Key moments), Moderate (Standa
 Stage 2: Dynamic Time-Warping (The "Secret Sauce")
 Instead of cutting content blindly, the pipeline applies dynamic speed ramping based on the classification. This mimics the "fast-forward" style of DIY videos without losing context.
 
-Interesting: 1.0x speed (Real-time)
-Moderate: 2.0x speed
-Low: 4.0x speed
-Boring: 6.0x speed or completely discarded.
+Classification	Quality Score	Playback Speed	Use Case
+Showcase	9-10	1.0x	Teaser/Intro Highlights (Best moments)
+Interesting	8-9	1.0x	Key technical steps, detailed action
+Moderate	5-7	2.0x	Standard assembly work, clear context
+Low	3-4	4.0x	Repetitive tasks (sanding, painting)
+Boring	1-2	6.0x	Idle time, setup, or Discarded
 This compresses a 45-minute raw file into a 15-minute engaging narrative automatically.
 
 Stage 3: Timeline Generation & Deduplication
@@ -53,16 +89,30 @@ Teaser Generation: It identifies the highest-rated "Showcase" moments (scored 9/
 Stage 4 & 5: Rendering & CI/CD for Video
 Finally, the pipeline interacts with the DaVinci Resolve API to render the final H.265 4K output and utilizes the YouTube Data API (OAuth 2.0) to upload the video, set metadata, and add it to the correct playlist.
 
+The Tech Stack
+Component	Technology Used	Purpose
+Vision Model	Qwen2.5-VL	Generating descriptive captions for video frames
+Feature Extraction	ResNet-50	Scene boundary detection & visual features
+Semantic Search	CLIP (ViT-B/32)	Matching video content to text descriptions
+Processing	FFmpeg + NVENC	GPU-accelerated video encoding/decoding
+Orchestration	Python 3.9+	Async pipeline management
+Integration	DaVinci Resolve API	Final rendering and timeline construction
 The Impact (ROI)
 For a Senior Engineer, the value isn't just "cool tech"—it's efficiency metrics.
 
-Processing Time: ~20 minutes (unattended) vs. 6 hours (manual).
+Text
+Processing Time vs. Content Duration
+------------------------------------
+Manual Editing (Old Way):
+[██████████████████████████████] 6.0 Hours
+
+AI Pipeline (New Way):
+[█] 0.3 Hours (20 mins)
+
+> 94% Reduction in Cycle Time
 Compression Ratio: Consistently achieves ~65% time compression while retaining context.
 Scalability: I can process a backlog of 10 videos as easily as one.
 Key Takeaways for Engineering Leaders
 Unstructured Data is Actionable: With modern VLMs (Vision-Language Models), video pixel data is now queryable and programmable.
 Pipeline over Tooling: Instead of looking for better manual tools (faster editors), look for pipeline opportunities to remove the human from the loop entirely.
 Hybrid AI Approaches: A single model wasn't enough. Combining specialized models (ResNet for features, CLIP for semantics, LLMs for logic) created a system greater than the sum of its parts.
-The code is open source and available on my GitHub. I’d love to hear how others are applying software engineering principles to creative workflows.
-
-#Python #ComputerVision #LLM #Automation #VideoEditing #Engineering
