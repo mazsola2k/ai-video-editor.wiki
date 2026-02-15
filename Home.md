@@ -29,6 +29,7 @@ The result is a single-command execution:
 
 ```bash
 python run_pipeline.py
+```
 
 ```mermaid
 graph TB
