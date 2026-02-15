@@ -45,7 +45,7 @@ The pipeline operates in five distinct stages, leveraging GPU acceleration (CUDA
 ```mermaid
 graph TB
     subgraph Input
-        RAW[📹 Raw Video (60m+)]
+        RAW[Raw Video (60m+)]
     end
 
     subgraph "Stage 1: AI Analysis"
@@ -71,7 +71,7 @@ graph TB
     end
 
     subgraph Output
-        RESOLVE[🎨 DaVinci Resolve Render] --> YT[☁️ YouTube Upload]
+        RESOLVE[DaVinci Resolve Render] --> YT[YouTube Upload]
     end
 
     RAW --> S1_1
