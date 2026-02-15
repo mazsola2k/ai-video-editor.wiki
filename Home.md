@@ -1,5 +1,5 @@
 
-# Building an AI Video Editing Pipeline: Automating 90% of Workflow with Python, CV & LLMs
+# Building an AI Video Editing Pipeline: Automating of Workflow with Python, CV & LLMs
 
 Efficiency in technical workflows often comes down to identifying repetitive, rule-based tasks and automating them.
 
