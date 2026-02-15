@@ -137,6 +137,24 @@ Finally, the pipeline interacts with the DaVinci Resolve API to render the final
 | Orchestration | Python 3.9+ | Async pipeline management |
 | Integration | DaVinci Resolve API | Final rendering and timeline construction |
 
+## Requirements & Environment
+
+| Category | Requirement | Notes / Why it matters |
+|---|---|---|
+| Operating system | Linux (tested on Fedora 43 Workstation) | The pipeline and Resolve automation were validated on Linux. Other Linux distros should work with equivalent FFmpeg/CUDA setup. |
+| Python runtime | Python 3.9+ | Main orchestration + AI analysis + timeline generation scripts. |
+| GPU (recommended) | NVIDIA CUDA-capable GPU | Used for faster model inference (Qwen/CLIP/ResNet) and improves throughput significantly. CPU-only operation is possible but slower. |
+| Hardware encoder (recommended) | NVENC support | Used by FFmpeg for fast H.265/HEVC encoding during clip extraction. Without NVENC, the pipeline can fall back to CPU encoding. |
+| Memory | 16 GB minimum (32 GB+ recommended) | Helps avoid bottlenecks when running CV/LLM inference and processing large videos. |
+| Storage | SSD recommended; ~20 GB+ free | Needed for model caches, extracted clips, intermediate outputs, and final renders. |
+| Video tooling | FFmpeg (with NVENC recommended) | Core tool for clip extraction, speed changes, and encoding. Verify NVENC via `ffmpeg -encoders | grep -i nvenc`. |
+| Editor / Renderer | DaVinci Resolve 20.x (tested on 20.0.1) | Required to import the generated FCPXML timeline and to render final output via Resolve automation scripts. |
+| ML / CV dependencies | Installed via requirements.txt | Includes PyTorch + torchvision, OpenCV, CLIP tooling, llama-cpp-python, and supporting packages (numpy/pillow/etc.). |
+| Model assets | Auto-downloaded on first run | Cached under ~/.cache/huggingface/ and ~/.cache/clip/. Qwen2.5-VL GGUF quantized model is several GB (one-time download). |
+| YouTube upload (optional) | OAuth 2.0 credentials + Google API libs | Only needed for Stage 5. Requires a client secrets JSON and generates a local token file; both should be kept private (not committed). |
+
+---
+
 ---
 
 ## Results & Impact
