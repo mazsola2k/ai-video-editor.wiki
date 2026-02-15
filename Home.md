@@ -73,3 +73,12 @@ graph TB
     S2_3 & S2_4 & S2_5 --> S3_1
     S3_4 --> RESOLVE
 ```
+
+## Stage 1: Semantic Analysis & Scene Classification
+The system samples frames every 2 seconds and passes them through an inference stack:
+
+Visual Captioning: Qwen2.5-VL generates descriptive captions for visual context.
+Quality Scoring: An LLM evaluates the scene on a 1-10 scale based on action density and visual interest.
+Classification: Scenes are tagged as Interesting (Key moments), Moderate (Standard work), Low (Setup/Cleaning), or Boring (Static/Empty).
+Stage 2: Dynamic Time-Warping
+Instead of cutting content blindly, the pipeline applies dynamic speed ramping based on the classification. This mimics the "fast-forward" style often used in documentation videos without losing context.
