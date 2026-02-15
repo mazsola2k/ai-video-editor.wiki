@@ -1,4 +1,5 @@
-'''mermaid'
+```mermaid
+
 graph TB
     subgraph Input
     RAW[📹 Raw Video (60m+)]
@@ -34,3 +35,5 @@ graph TB
     S1_4 --> S2_1
     S2_3 & S2_4 & S2_5 --> S3_1
     S3_4 --> RESOLVE
+
+```
