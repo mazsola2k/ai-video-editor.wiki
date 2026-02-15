@@ -1,3 +1,4 @@
+'''mermaid'
 graph TB
     subgraph Input
     RAW[📹 Raw Video (60m+)]
