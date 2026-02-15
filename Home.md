@@ -31,6 +31,11 @@ The result is a single-command execution:
 python run_pipeline.py
 ```
 
+Approximately 20 minutes later, the system outputs a fully composed DaVinci Resolve timeline (.fcpxml) with music, speed ramps, and transitions, ready for final render.
+
+System Architecture
+The pipeline operates in five distinct stages, leveraging GPU acceleration (CUDA) throughout.
+
 ```mermaid
 graph TB
     subgraph Input
