@@ -45,14 +45,14 @@ The pipeline operates in five distinct stages, leveraging GPU acceleration (CUDA
 ```mermaid
 graph TB
     subgraph Input
-        RAW["Raw Video (60m+)"]
+        RAW["Raw Video 60m plus"]
     end
 
     subgraph "Stage 1: AI Analysis"
         direction TB
-        S1_1["Frame Sampling (2s)"] --> S1_2["ResNet-50 + CLIP"]
+        S1_1["Frame Sampling 2s"] --> S1_2["ResNet-50 + CLIP"]
         S1_2 --> S1_3["Qwen2.5-VL Captioning"]
-        S1_3 --> S1_4["LLM Classification (1-10 Score)"]
+        S1_3 --> S1_4["LLM Classification 1-10 Score"]
     end
 
     subgraph "Stage 2: Transformation"
@@ -60,12 +60,12 @@ graph TB
         S2_1["Scene Extraction"] --> S2_2{"Quality Filter"}
         S2_2 -- Interesting --> S2_3["1x Speed"]
         S2_2 -- Moderate --> S2_4["2x Speed"]
-        S2_2 -- Boring --> S2_5["6x Speed / Drop"]
+        S2_2 -- Boring --> S2_5["6x Speed or Drop"]
     end
 
     subgraph "Stage 3: Assembly"
         direction TB
-        S3_1["Deduplication (pHash)"] --> S3_2["Timeline Gen (FCPXML)"]
+        S3_1["Deduplication pHash"] --> S3_2["Timeline Gen FCPXML"]
         S3_2 --> S3_3["Auto-Teaser Creation"]
         S3_3 --> S3_4["Audio Mixing"]
     end
